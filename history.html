@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lịch sử - Malware Classifier</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="app-header">
+  <div class="wrap">
+    <div class="brand">🧪 Malware Image Classifier</div>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}">Trang chủ</a>
+      <a href="{{ url_for('history') }}" class="active">Lịch sử</a>
+      <a href="{{ url_for('export_csv') }}">⬇ Xuất CSV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <h1 class="title">📜 Lịch Sử Dự Đoán</h1>
+
+    <div class="controls">
+      <input id="searchInput" class="search-box" placeholder="🔍 Tìm theo tên ảnh hoặc loại mã độc" />
+    </div>
+
+    {% if history and history|length > 0 %}
+      <div id="historyGrid" class="history-grid">
+        {% for item in history %}
+          <div class="history-card" data-label="{{ item.label | lower }}" data-name="{{ item.image | lower }}">
+            <div class="thumb-frame">
+              <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="thumb" />
+            </div>
+            <div class="meta">
+              <div class="meta-row"><span>Nhãn:</span><strong>{{ item.label }}</strong></div>
+              <div class="meta-row"><span>Tin cậy:</span><strong>{{ item.confidence }}%</strong></div>
+              <div class="meta-time">🕒 {{ item.time }}</div>
+            </div>
+
+            <div class="card-actions">
+              <!-- Edit button opens a modal -->
+              <button class="btn-ghost" onclick="openEditModal({{ loop.index0 }}, '{{ item.label }}', '{{ item.confidence }}')">✏ Sửa</button>
+
+              <!-- Delete uses a small form POST -->
+              <form method="post" action="{{ url_for('delete', index=loop.index0) }}" onsubmit="return confirm('Bạn có chắc muốn xóa bản ghi này?');" style="display:inline;">
+                <button type="submit" class="btn-danger">🗑 Xóa</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="sub">Chưa có bản ghi nào. Hãy thử tải một ảnh ở trang chủ.</p>
+    {% endif %}
+  </section>
+</main>
+
+<!-- Edit modal -->
+<div id="editModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3>Chỉnh sửa bản ghi</h3>
+    <form id="editForm" method="post">
+      <label>Loại mã độc</label>
+      <input type="text" name="new_label" id="modalLabel" required />
+      <label>Độ tin cậy (%)</label>
+      <input type="number" step="0.01" name="new_confidence" id="modalConf" />
+      <div style="margin-top:12px; text-align:right;">
+        <button type="button" class="btn-ghost" onclick="closeEditModal()">Hủy</button>
+        <button type="submit" class="btn-primary">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="app-footer">© 2025 Malware Detection Project</footer>
+
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase().trim();
+  document.querySelectorAll('.history-card').forEach(card => {
+    const label = card.dataset.label || '';
+    const name = card.dataset.name || '';
+    card.style.display = (label.includes(q) || name.includes(q)) ? 'block' : 'none';
+  });
+});
+
+// Modal edit
+function openEditModal(index, label, conf) {
+  const modal = document.getElementById('editModal');
+  modal.style.display = 'flex';
+  document.getElementById('modalLabel').value = label;
+  document.getElementById('modalConf').value = conf;
+  const form = document.getElementById('editForm');
+  form.action = '/edit/' + index;
+}
+function closeEditModal(){ document.getElementById('editModal').style.display = 'none'; }
+
+// close modal when clicking outside
+window.addEventListener('click', function(e){
+  const modal = document.getElementById('editModal');
+  if(e.target === modal) closeEditModal();
+});
+</script>
+</body>
+</html>

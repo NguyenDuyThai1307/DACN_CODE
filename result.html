@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kết quả dự đoán - Malware Classifier</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>🔍 Kết Quả Dự Đoán</h1>
+    </header>
+
+    <main>
+        <!-- Kết quả -->
+        <div class="card result-card">
+            <div class="image-container">
+                <img src="{{ url_for('static', filename='uploads/' + image_path) }}" alt="Ảnh dự đoán" class="result-image">
+            </div>
+            <h2>Kết quả: <span class="highlight">{{ label }}</span></h2>
+            <p>Độ tin cậy: <span class="highlight">{{ confidence }}%</span></p>
+        </div>
+
+        <!-- Thử ảnh khác -->
+        <div class="card new-upload">
+            <form method="post" enctype="multipart/form-data" action="{{ url_for('index') }}" onsubmit="showLoader()">
+                <label class="file-input full-width">
+                    <input type="file" name="file" id="fileInputResult" accept="image/*" required onchange="autoSubmitForm()" />
+                    <span id="fileLabelResult">🔄 Thử ảnh khác</span>
+                </label>
+                <p id="fileNameDisplayResult" class="file-name"></p>
+            </form>
+        </div>
+
+        <!-- Quay lại trang chủ -->
+        <div class="back-home">
+            <a href="{{ url_for('index') }}" class="btn btn-home">🏠 Quay về trang chủ</a>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-spinner" id="loader"></div>
+    </main>
+
+    <footer>
+        <p>© 2025 Malware Image Classifier</p>
+    </footer>
+
+    <script>
+        function showLoader() {
+            document.getElementById('loader').style.display = 'flex';
+        }
+
+        function autoSubmitForm() {
+            const input = document.getElementById('fileInputResult');
+            const display = document.getElementById('fileNameDisplayResult');
+            if (input.files.length > 0) {
+                display.innerText = `📂 Đã chọn: ${input.files[0].name}`;
+                display.style.color = '#00d4ff';
+                input.closest('form').submit();
+            }
+        }
+    </script>
+</body>
+</html>

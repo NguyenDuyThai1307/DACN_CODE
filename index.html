@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Malware Classifier - Trang chủ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="app-header">
+  <div class="wrap">
+    <div class="brand">🧪 Malware Image Classifier</div>
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="active">Trang chủ</a>
+      <a href="{{ url_for('history') }}">Lịch sử</a>
+      <a href="{{ url_for('export_csv') }}">⬇ Xuất CSV</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel panel-glow">
+    <h1 class="title">Tải ảnh để phân tích</h1>
+    <p class="sub">Hãy chọn ảnh cần dự đoán:</p>
+
+    <form method="post" enctype="multipart/form-data" class="upload-form" onsubmit="showLoader()">
+      <label class="file-input">
+        <input id="fileInput" type="file" name="file" accept="image/*" required onchange="updateFileInfo()" />
+        <span id="fileLabel">📤 Chọn ảnh từ máy</span>
+      </label>
+
+      <div id="filePreview" class="file-preview" style="display:none;">
+        <div class="preview-thumb">
+          <img id="previewImg" src="#" alt="preview" />
+        </div>
+        <div class="preview-info">
+          <div id="fileName" class="file-name"></div>
+          <div id="fileSize" class="file-size"></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">🚀 Dự đoán</button>
+    </form>
+  </section>
+</main>
+
+<!-- loader -->
+<div id="loader" class="loader"><div class="spinner"></div><p>Đang phân tích ảnh…</p></div>
+
+<footer class="app-footer">© 2025 Malware Detection Project</footer>
+
+<script>
+function showLoader(){ document.getElementById('loader').style.display='flex'; }
+
+function updateFileInfo(){
+  const inp = document.getElementById('fileInput');
+  const label = document.getElementById('fileLabel');
+  const preview = document.getElementById('filePreview');
+  const previewImg = document.getElementById('previewImg');
+  const fileName = document.getElementById('fileName');
+  const fileSize = document.getElementById('fileSize');
+
+  if(inp.files && inp.files[0]){
+    const f = inp.files[0];
+    label.innerText = '📤 Ảnh đã chọn';
+    fileName.innerText = f.name;
+    fileSize.innerText = (f.size/1024).toFixed(1) + ' KB';
+    const reader = new FileReader();
+    reader.onload = function(e){ previewImg.src = e.target.result; }
+    reader.readAsDataURL(f);
+    preview.style.display = 'flex';
+  } else {
+    label.innerText = '📤 Chọn ảnh từ máy';
+    preview.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>
